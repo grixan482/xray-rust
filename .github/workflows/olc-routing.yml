@@ -1,0 +1,28 @@
+name: olcRTC routing
+on:
+  push:
+    branches: [gl/ci-olc-routing]
+permissions:
+  contents: read
+concurrency:
+  group: olc-routing-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    if: github.repository == 'grixan482/xray-rust'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust
+        run: rustup toolchain install 1.96.0 --profile minimal --component rustfmt
+      - name: Test the room client and mobile interface
+        run: cargo +1.96.0 test --locked -p olc-client -p olc-ffi --lib
+      - name: Check formatting of changed crates
+        if: always()
+        run: cargo +1.96.0 fmt -p olc-client -p olc-ffi -- --check
